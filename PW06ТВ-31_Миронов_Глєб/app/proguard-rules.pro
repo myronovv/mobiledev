@@ -1,0 +1,1 @@
+-keep class ua.kpi.iate.batterystorage.pw06.data.** { *; }
