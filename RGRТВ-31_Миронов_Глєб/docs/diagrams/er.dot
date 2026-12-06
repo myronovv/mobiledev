@@ -1,0 +1,54 @@
+digraph ER {
+  graph [rankdir=LR, fontname="Arial", nodesep=0.6, ranksep=0.9, pad=0.3, bgcolor="white"];
+  node [shape=plain, fontname="Arial", fontsize=11];
+  edge [fontname="Arial", fontsize=10, color="#4C6358"];
+
+  config [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5">
+    <tr><td bgcolor="#00694F" colspan="2"><font color="white"><b>battery_config</b></font></td></tr>
+    <tr><td align="left"><b>id</b> PK</td><td align="left">INTEGER (=1)</td></tr>
+    <tr><td align="left">name</td><td align="left">TEXT</td></tr>
+    <tr><td align="left">capacityKwh</td><td align="left">REAL</td></tr>
+    <tr><td align="left">nominalVoltageV</td><td align="left">REAL</td></tr>
+    <tr><td align="left">maxChargeKw / maxDischargeKw</td><td align="left">REAL</td></tr>
+    <tr><td align="left">roundTripEfficiencyPercent</td><td align="left">REAL</td></tr>
+    <tr><td align="left">minSocPercent / maxSocPercent</td><td align="left">REAL</td></tr>
+    <tr><td align="left">maxTemperatureC</td><td align="left">REAL</td></tr>
+    <tr><td align="left">cycleLife</td><td align="left">INTEGER</td></tr>
+    <tr><td align="left">cyclesBeforeMonitoring</td><td align="left">REAL</td></tr>
+    <tr><td align="left">degradationCostEurPerKwh</td><td align="left">REAL</td></tr>
+  </table>>];
+
+  readings [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5">
+    <tr><td bgcolor="#1B8A5A" colspan="2"><font color="white"><b>battery_readings</b></font></td></tr>
+    <tr><td align="left"><b>id</b> PK</td><td align="left">INTEGER AUTOINC</td></tr>
+    <tr><td align="left"><i>timestamp</i> (index)</td><td align="left">INTEGER, мс</td></tr>
+    <tr><td align="left">socPercent</td><td align="left">REAL, %</td></tr>
+    <tr><td align="left">powerKw</td><td align="left">REAL, кВт (±)</td></tr>
+    <tr><td align="left">voltageV</td><td align="left">REAL, В</td></tr>
+    <tr><td align="left">currentA</td><td align="left">REAL, А</td></tr>
+    <tr><td align="left">temperatureC</td><td align="left">REAL, °C</td></tr>
+  </table>>];
+
+  alarms [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5">
+    <tr><td bgcolor="#BA1A1A" colspan="2"><font color="white"><b>alarms</b></font></td></tr>
+    <tr><td align="left"><b>id</b> PK</td><td align="left">INTEGER AUTOINC</td></tr>
+    <tr><td align="left"><i>timestamp</i> (index)</td><td align="left">INTEGER, мс</td></tr>
+    <tr><td align="left">type</td><td align="left">TEXT (AlarmType)</td></tr>
+    <tr><td align="left">severity</td><td align="left">TEXT (Severity)</td></tr>
+    <tr><td align="left">message</td><td align="left">TEXT</td></tr>
+    <tr><td align="left">value</td><td align="left">REAL</td></tr>
+    <tr><td align="left"><i>acknowledged</i> (index)</td><td align="left">INTEGER (bool)</td></tr>
+  </table>>];
+
+  tariff [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="5">
+    <tr><td bgcolor="#E08A00" colspan="2"><font color="white"><b>tariff_prices</b></font></td></tr>
+    <tr><td align="left"><b>zone</b> PK</td><td align="left">TEXT (PL, HU…)</td></tr>
+    <tr><td align="left"><b>startEpochMs</b> PK</td><td align="left">INTEGER, мс</td></tr>
+    <tr><td align="left">priceEurMwh</td><td align="left">REAL, €/МВт·год</td></tr>
+    <tr><td align="left">fetchedAt</td><td align="left">INTEGER, мс</td></tr>
+  </table>>];
+
+  config -> readings [label="1 : N\n(логічний зв'язок,\nодин накопичувач)", arrowhead=crow];
+  readings -> alarms [label="1 : 0..N\n(тривога за виміром,\nчерез timestamp)", arrowhead=crow, style=dashed];
+  config -> tariff [label="використовує\nпри оптимізації", style=dotted, arrowhead=none];
+}

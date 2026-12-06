@@ -1,0 +1,18 @@
+digraph PKG {
+  graph [rankdir=LR, fontname="Arial", pad=0.2, nodesep=0.12, ranksep=0.4, bgcolor="white"];
+  node [shape=folder, style=filled, fillcolor="#FFFFFF", fontname="Arial", fontsize=10, color="#4C6358"];
+  edge [arrowhead=none, color="#9E9E9E"];
+  root [label="ua.kpi.batterystorage\nBatteryStorageApp, MainActivity", fillcolor="#E3F4EC"];
+  di [label="di\nAppContainer"];
+  data [label="data"]; domain [label="domain"]; ui [label="ui\nAppViewModelFactory"]; util [label="util\nFmt"];
+  local [label="local\nEntities, Daos, AppDatabase"]; remote [label="remote\nEnergyChartsApi, DTO"];
+  repository [label="repository\n*RepositoryImpl"]; telemetry [label="telemetry\nSimulatedTelemetryController"];
+  model [label="model\nModels.kt"]; drepo [label="repository\nRepositories.kt (інтерфейси)"];
+  logic [label="logic\nCalculator, Optimizer, Analyzer,\nAlarmEvaluator, HealthEstimator, Simulator"];
+  theme [label="theme"]; nav [label="navigation"]; comp [label="components"];
+  scr [label="monitor · calculator · history\nschedule · alarms · settings\n(Screen + ViewModel)"];
+  root -> {di data domain ui util};
+  data -> {local remote repository telemetry};
+  domain -> {model drepo logic};
+  ui -> {theme nav comp scr};
+}

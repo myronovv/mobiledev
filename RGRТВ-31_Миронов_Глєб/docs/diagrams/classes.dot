@@ -1,0 +1,82 @@
+digraph UML {
+  graph [rankdir=LR, fontname="Arial", nodesep=0.3, ranksep=0.55, pad=0.3, bgcolor="white", splines=true];
+  node [shape=plain, fontname="Arial", fontsize=10];
+  edge [fontname="Arial", fontsize=9, color="#555555"];
+
+  MonitorViewModel [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#FFE0B2"><b>MonitorViewModel</b></td></tr>
+    <tr><td align="left">+ uiState: StateFlow&lt;MonitorUiState&gt;</td></tr>
+    <tr><td align="left">+ onModeSelected(mode)<br align="left"/>+ onSetpointChanged(kW)<br align="left"/>+ onToggleRunning()<br align="left"/></td></tr></table>>];
+  ScheduleViewModel [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#FFE0B2"><b>ScheduleViewModel</b></td></tr>
+    <tr><td align="left">+ uiState: StateFlow&lt;ScheduleUiState&gt;</td></tr>
+    <tr><td align="left">+ load(forceRefresh)<br align="left"/>+ onZoneSelected(zone)<br align="left"/></td></tr></table>>];
+  HistoryViewModel [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#FFE0B2"><b>HistoryViewModel</b></td></tr>
+    <tr><td align="left">+ uiState: StateFlow&lt;HistoryUiState&gt;</td></tr>
+    <tr><td align="left">+ onPeriodSelected(p)<br align="left"/>+ clearHistory()<br align="left"/></td></tr></table>>];
+  AlarmsViewModel [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#FFE0B2"><b>AlarmsViewModel</b></td></tr>
+    <tr><td align="left">+ uiState: StateFlow&lt;AlarmsUiState&gt;</td></tr>
+    <tr><td align="left">+ acknowledge(id)<br align="left"/>+ acknowledgeAll()<br align="left"/></td></tr></table>>];
+  CalculatorViewModel [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#FFE0B2"><b>CalculatorViewModel</b></td></tr>
+    <tr><td align="left">+ uiState: StateFlow&lt;CalculatorUiState&gt;</td></tr>
+    <tr><td align="left">+ onFieldChanged(f, text)<br align="left"/>+ calculate()<br align="left"/></td></tr></table>>];
+
+  TelemetryController [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#C5D9F1"><i>«interface»</i><br/><b>TelemetryController</b></td></tr>
+    <tr><td align="left">+ control: StateFlow&lt;ControlState&gt;<br align="left"/>+ modelTimeMs: StateFlow&lt;Long&gt;<br align="left"/></td></tr>
+    <tr><td align="left">+ start() / stop()<br align="left"/>+ setMode(m) / setSetpoint(kW)<br align="left"/></td></tr></table>>];
+  BatteryRepository [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#C5D9F1"><i>«interface»</i><br/><b>BatteryRepository</b></td></tr>
+    <tr><td align="left">+ observeConfig(): Flow&lt;BatteryConfig&gt;<br align="left"/>+ observeReadingsSince(t): Flow&lt;List&gt;<br align="left"/>+ observeLatest(): Flow&lt;BatteryReading?&gt;<br align="left"/>+ addReading(r) / saveConfig(c)<br align="left"/></td></tr></table>>];
+  AlarmRepository [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#C5D9F1"><i>«interface»</i><br/><b>AlarmRepository</b></td></tr>
+    <tr><td align="left">+ observeAlarms(): Flow&lt;List&lt;Alarm&gt;&gt;<br align="left"/>+ activeTypes() / add() / acknowledge()<br align="left"/></td></tr></table>>];
+  TariffRepository [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#C5D9F1"><i>«interface»</i><br/><b>TariffRepository</b></td></tr>
+    <tr><td align="left">+ loadPrices(zone, from, hours, force): PriceSeries<br align="left"/></td></tr></table>>];
+
+  Sim [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#E0E0E0"><b>SimulatedTelemetryController</b></td></tr>
+    <tr><td align="left">- tickMillis = 2000, modelStep = 60 c<br align="left"/></td></tr>
+    <tr><td align="left">+ ensureSeeded()<br align="left"/>- runLoop() / guarded()<br align="left"/></td></tr></table>>];
+  BatteryRepoImpl [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#E0E0E0"><b>BatteryRepositoryImpl</b></td></tr><tr><td align="left">- readingDao, configDao</td></tr></table>>];
+  AlarmRepoImpl [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#E0E0E0"><b>AlarmRepositoryImpl</b></td></tr><tr><td align="left">- alarmDao</td></tr></table>>];
+  TariffRepoImpl [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#E0E0E0"><b>TariffRepositoryImpl</b></td></tr><tr><td align="left">- api: EnergyChartsApi<br align="left"/>- dao: TariffDao<br align="left"/></td></tr>
+    <tr><td align="left">+ aggregateHourly(dto)<br align="left"/>+ defaultProfile(start, h)<br align="left"/></td></tr></table>>];
+
+  Simulator [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#D7F0E3"><b>BatterySimulator</b></td></tr><tr><td align="left">+ socPercent, temperatureC</td></tr>
+    <tr><td align="left">+ step(t, dt, mode, kW): BatteryReading<br align="left"/>+ packOpenCircuitVoltage(soc)<br align="left"/></td></tr></table>>];
+  AlarmEvaluator [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#D7F0E3"><b>AlarmEvaluator</b></td></tr><tr><td align="left">+ evaluate(r): List&lt;AlarmCandidate&gt;<br align="left"/>+ filterNew(c, active)<br align="left"/></td></tr></table>>];
+  Optimizer [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#D7F0E3"><b>ScheduleOptimizer</b></td></tr><tr><td align="left">+ optimize(prices, config, soc): ScheduleResult</td></tr></table>>];
+  Analyzer [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#D7F0E3"><b>HistoryAnalyzer</b> «object»</td></tr><tr><td align="left">+ analyze(list, C): HistoryStats<br align="left"/>+ downsample(list, n)<br align="left"/></td></tr></table>>];
+  Health [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#D7F0E3"><b>HealthEstimator</b> «object»</td></tr><tr><td align="left">+ estimate(cycles, hot%, cfg): HealthReport</td></tr></table>>];
+  Calc [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3">
+    <tr><td bgcolor="#D7F0E3"><b>BatteryCalculator</b> «object»</td></tr><tr><td align="left">+ calculate(input): BatteryCalcResult<br align="left"/>+ validate(input): Map&lt;CalcField, String&gt;<br align="left"/></td></tr></table>>];
+
+  
+  
+
+  MonitorViewModel -> TelemetryController; MonitorViewModel -> BatteryRepository; MonitorViewModel -> AlarmRepository;
+  CalculatorViewModel -> BatteryRepository; CalculatorViewModel -> Calc [style=dashed, label="«use»"];
+  HistoryViewModel -> BatteryRepository; HistoryViewModel -> Analyzer [style=dashed];
+  ScheduleViewModel -> TariffRepository; ScheduleViewModel -> BatteryRepository; ScheduleViewModel -> Optimizer [style=dashed];
+  AlarmsViewModel -> AlarmRepository; AlarmsViewModel -> Health [style=dashed]; AlarmsViewModel -> Analyzer [style=dashed];
+
+  Sim -> TelemetryController [arrowhead=empty, style=dashed];
+  BatteryRepoImpl -> BatteryRepository [arrowhead=empty, style=dashed];
+  AlarmRepoImpl -> AlarmRepository [arrowhead=empty, style=dashed];
+  TariffRepoImpl -> TariffRepository [arrowhead=empty, style=dashed];
+  Sim -> Simulator [arrowhead=diamond, dir=back, arrowtail=diamond, label="1"];
+  Sim -> AlarmEvaluator [style=dashed]; Sim -> BatteryRepository; Sim -> AlarmRepository;
+}

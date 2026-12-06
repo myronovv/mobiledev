@@ -1,0 +1,29 @@
+digraph BESS {
+  graph [rankdir=LR, fontname="Arial", pad=0.3, nodesep=0.4, ranksep=0.6, bgcolor="white"];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, fillcolor="#FFFFFF", color="#4C6358"];
+  edge [fontname="Arial", fontsize=9];
+  grid [label="Електрична\nмережа / навантаження", fillcolor="#E8EEF8"];
+  pv [label="СЕС\n(за наявності)", fillcolor="#FFFDE7"];
+  pcs [label="PCS\nдвонаправлений\nінвертор AC/DC", fillcolor="#FFF3E0"];
+  subgraph cluster_bat {
+    label="Акумуляторна система"; style="rounded,filled"; fillcolor="#E3F4EC"; color="#1B8A5A"; fontname="Arial";
+    bat [label="Батарейні модулі\nLFP, 16S (51,2 В)"];
+    bms [label="BMS\nконтроль U, I, T, SoC;\nзахист, балансування"];
+    tms [label="Система\nтермокерування"];
+  }
+  ems [label="EMS\nкерування режимами,\nграфік заряду/розряду", fillcolor="#FCE4E4"];
+  cloud [label="Сервер / шлюз\n(MQTT, Modbus TCP,\nREST API)", shape=folder];
+  app [label="Мобільний\nзастосунок\n(Battery Storage)", fillcolor="#00694F", fontcolor="white"];
+  market [label="Ринок «на добу\nнаперед» (ціни)", shape=folder];
+
+  grid -> pcs [dir=both, label=" AC", penwidth=2, color="#E08A00"];
+  pv -> pcs [label=" DC/AC", color="#E08A00"];
+  pcs -> bat [dir=both, label=" DC", penwidth=2, color="#E08A00"];
+  bat -> bms [dir=both, style=dashed, arrowhead=none];
+  bms -> tms [style=dashed];
+  bms -> ems [label=" телеметрія", color="#2F6FB0"];
+  ems -> pcs [label=" уставки P", color="#2F6FB0"];
+  ems -> cloud [dir=both, color="#2F6FB0"];
+  cloud -> app [dir=both, label=" дані / команди", color="#2F6FB0"];
+  market -> app [label=" REST", style=dashed, color="#2F6FB0"];
+}

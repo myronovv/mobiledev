@@ -1,0 +1,21 @@
+digraph FLOW {
+  graph [rankdir=TB, fontname="Arial", pad=0.3, nodesep=0.3, ranksep=0.35, bgcolor="white"];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=10, fillcolor="#FFFFFF", color="#4C6358"];
+  edge [fontname="Arial", fontsize=9, color="#4C6358"];
+  a [label="Таймер циклу опитування\n(кожні 2 с, delay(tickMillis))", fillcolor="#FFFDE7"];
+  b [label="BatterySimulator.step(t, 60 c, режим, уставка)\nобмеження SoC_min/SoC_max, ΔE, U, I, T"];
+  c [label="BatteryRepository.addReading()\n→ INSERT у battery_readings (Room)"];
+  d [label="AlarmEvaluator.evaluate(reading)"];
+  e [shape=diamond, label="є нові\nтривоги?", fillcolor="#FCE4E4", color="#BA1A1A"];
+  f [label="filterNew(candidates, activeTypes)\n→ AlarmRepository.add()"];
+  g [label="Room InvalidationTracker\n→ Flow emit (observeLatest / observeSince)", fillcolor="#E8EEF8"];
+  h [label="ViewModel: combine(...).stateIn()\n→ StateFlow<UiState>", fillcolor="#FFF3E0"];
+  i [label="Compose: collectAsStateWithLifecycle()\n→ рекомпозиція екрана", fillcolor="#E3F4EC"];
+  err [label="guarded(): помилка БД →\nControlState.error, цикл триває", fillcolor="#FCE4E4", color="#BA1A1A"];
+  a -> b -> c -> d -> e;
+  e -> f [label=" так"];
+  e -> a [label=" ні", style=dashed];
+  f -> a [style=dashed];
+  c -> g -> h -> i;
+  c -> err [style=dotted, label=" exception"];
+}

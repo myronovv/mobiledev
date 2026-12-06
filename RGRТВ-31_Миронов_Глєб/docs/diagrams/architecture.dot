@@ -1,0 +1,45 @@
+digraph G {
+  graph [rankdir=TB, newrank=true, fontname="Arial", fontsize=13, nodesep=0.3, ranksep=0.5, bgcolor="white", pad=0.3];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, fillcolor="#FFFFFF", color="#4C6358", width=2.6];
+  edge [fontname="Arial", fontsize=9, color="#4C6358"];
+
+  subgraph cluster_ui {
+    label="1. Шар представлення — Jetpack Compose, Material 3, Navigation"; style="rounded,filled"; fillcolor="#E3F4EC"; color="#1B8A5A";
+    nav [label="AppScaffold + NavHost\nNavigationBar, TopAppBar"];
+    screens [label="Екрани (Composable)\nMonitor · Calculator · History\nSchedule · Alarms · Settings"];
+    comps [label="Компоненти\nSocGauge, MetricCard,\nLineChart, PriceBarChart"];
+  }
+  subgraph cluster_vm {
+    label="2. ViewModel — стан екранів (StateFlow<UiState>), viewModelScope"; style="rounded,filled"; fillcolor="#FFF3E0"; color="#E08A00";
+    vms [label="MonitorVM · CalculatorVM · HistoryVM · ScheduleVM\nAlarmsVM · SettingsVM · RootVM", width=5.5];
+  }
+  subgraph cluster_domain {
+    label="3. Доменний шар — чистий Kotlin, без залежностей від Android"; style="rounded,filled"; fillcolor="#E8EEF8"; color="#2F6FB0";
+    repos [label="Інтерфейси репозиторіїв\nBatteryRepository, AlarmRepository,\nTariffRepository, TelemetryController"];
+    logic [label="Бізнес-логіка\nBatteryCalculator, ScheduleOptimizer,\nHistoryAnalyzer, AlarmEvaluator,\nHealthEstimator, BatterySimulator"];
+    models [label="Моделі\nBatteryReading, BatteryConfig,\nAlarm, HourPrice, PriceSeries"];
+  }
+  subgraph cluster_data {
+    label="4. Шар даних"; style="rounded,filled"; fillcolor="#F3F3F3"; color="#6F7A75";
+    impl [label="Реалізації\n*RepositoryImpl,\nSimulatedTelemetryController"];
+    room [label="Room (SQLite)\nAppDatabase + 4 DAO", shape=cylinder];
+    api [label="Retrofit + OkHttp\nEnergyChartsApi (JSON)"];
+  }
+  ext [label="api.energy-charts.info\nціни ринку «на добу наперед»", shape=folder];
+  di [label="AppContainer (DI)\nAppViewModelFactory", shape=component, fillcolor="#FFFDE7"];
+
+  {rank=same; nav; screens; comps}
+  {rank=same; repos; logic; models}
+  {rank=same; impl; room; api}
+
+  nav -> screens [constraint=false]; screens -> comps [constraint=false, style=dashed, arrowhead=none];
+  screens -> vms [label=" події користувача"];
+  vms -> screens [label=" стан", style=dashed, constraint=false];
+  vms -> repos; vms -> logic;
+  impl -> repos [arrowhead=empty, style=dashed, label=" реалізує"];
+  impl -> room [constraint=false, label=" Flow"]; impl -> api [constraint=false, label=" REST"];
+  room -> api [style=invis];
+  api -> ext [label=" HTTPS"];
+  di -> vms [style=dotted, label=" створює"];
+  logic -> impl [style=invis];
+}

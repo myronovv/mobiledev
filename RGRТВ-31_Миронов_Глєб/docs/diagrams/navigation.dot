@@ -1,0 +1,18 @@
+digraph NAV {
+  graph [rankdir=LR, fontname="Arial", pad=0.3, nodesep=0.35, ranksep=0.7, bgcolor="white"];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=11, fillcolor="#E3F4EC", color="#1B8A5A"];
+  edge [fontname="Arial", fontsize=9, color="#4C6358"];
+  start [shape=circle, label="", width=0.25, fillcolor="black"];
+  bar [label="NavigationBar\n(нижня панель, 5 вкладок)", fillcolor="#FFFDE7", color="#E6A100"];
+  monitor [label="monitor\nМоніторинг BESS\n(Завдання 1)"];
+  calc [label="calculator\nКалькулятор параметрів\n(Завдання 2)"];
+  hist [label="history\nЖурнал і аналітика\n(Завдання 3)"];
+  sched [label="schedule\nГрафік заряду за цінами\n(Завдання 4)"];
+  alarms [label="alarms\nТривоги та стан батареї\n(Завдання 5)"];
+  settings [label="settings\nНалаштування", fillcolor="#E8EEF8", color="#2F6FB0"];
+  start -> monitor [label="startDestination"];
+  bar -> {monitor calc hist sched alarms} [style=dashed, label="navigateToTab()\nsaveState/restoreState"];
+  monitor -> alarms [label="банер тривог"];
+  {monitor calc hist sched alarms} -> settings [label="⚙ TopAppBar", color="#2F6FB0"];
+  settings -> monitor [label="← popBackStack()", style=dotted];
+}
